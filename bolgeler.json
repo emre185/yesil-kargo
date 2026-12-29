@@ -1,5 +1,5 @@
 {
- "aciklama": "bolgeler: bölge adı -> etikette aranacak adlar. kodlar: TR-XXX içindeki kod -> bölge. karistirma: bölgeye benzeyen ama bölge olmayan yazılar.",
+ "aciklama": "bolgeler: iller. ilceler: ilçeler. Her biri ad -> etikette aranacak yazılar. kodlar: TR-XXX kodu -> il. karistirma: bölge sanılmaması gereken yazılar.",
  "bolgeler": {
   "Adana": [
    "Adana"
@@ -273,5 +273,125 @@
   "Alaca",
   "Kemer",
   "Merkez"
- ]
+ ],
+ "ilceler": {
+  "Adalar": [
+   "Adalar"
+  ],
+  "Arnavutköy": [
+   "Arnavutköy"
+  ],
+  "Ataşehir": [
+   "Ataşehir"
+  ],
+  "Avcılar": [
+   "Avcılar"
+  ],
+  "Bağcılar": [
+   "Bağcılar"
+  ],
+  "Bahçelievler": [
+   "Bahçelievler"
+  ],
+  "Bakırköy": [
+   "Bakırköy"
+  ],
+  "Başakşehir": [
+   "Başakşehir"
+  ],
+  "Bayrampaşa": [
+   "Bayrampaşa"
+  ],
+  "Beşiktaş": [
+   "Beşiktaş"
+  ],
+  "Beykoz": [
+   "Beykoz"
+  ],
+  "Beylikdüzü": [
+   "Beylikdüzü"
+  ],
+  "Beyoğlu": [
+   "Beyoğlu"
+  ],
+  "Büyükçekmece": [
+   "Büyükçekmece"
+  ],
+  "Çatalca": [
+   "Çatalca"
+  ],
+  "Çekmeköy": [
+   "Çekmeköy"
+  ],
+  "Esenler": [
+   "Esenler"
+  ],
+  "Esenyurt": [
+   "Esenyurt"
+  ],
+  "Eyüpsultan": [
+   "Eyüpsultan",
+   "Eyüp"
+  ],
+  "Fatih": [
+   "Fatih"
+  ],
+  "Gaziosmanpaşa": [
+   "Gaziosmanpaşa"
+  ],
+  "Güngören": [
+   "Güngören"
+  ],
+  "Kadıköy": [
+   "Kadıköy"
+  ],
+  "Kağıthane": [
+   "Kağıthane"
+  ],
+  "Kartal": [
+   "Kartal"
+  ],
+  "Küçükçekmece": [
+   "Küçükçekmece"
+  ],
+  "Maltepe": [
+   "Maltepe"
+  ],
+  "Pendik": [
+   "Pendik"
+  ],
+  "Sancaktepe": [
+   "Sancaktepe"
+  ],
+  "Sarıyer": [
+   "Sarıyer"
+  ],
+  "Silivri": [
+   "Silivri"
+  ],
+  "Sultanbeyli": [
+   "Sultanbeyli"
+  ],
+  "Sultangazi": [
+   "Sultangazi"
+  ],
+  "Şile": [
+   "Şile"
+  ],
+  "Şişli": [
+   "Şişli"
+  ],
+  "Tuzla": [
+   "Tuzla"
+  ],
+  "Ümraniye": [
+   "Ümraniye"
+  ],
+  "Üsküdar": [
+   "Üsküdar"
+  ],
+  "Zeytinburnu": [
+   "Zeytinburnu"
+  ]
+ }
 }
