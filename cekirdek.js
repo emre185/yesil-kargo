@@ -20,20 +20,20 @@ export class Eslestirici {
     this.kodlar = v.kodlar || {}; this.yok = new Set((v.karistirma || []).map(sade));
   }
   get bolgeler() { return [...this.tur.keys()]; }
-  ad(yazi) {
+  ad(yazi, kesin) { // kesin: yalnızca birebir
     const t = sade(yazi).replace(/ /g, '');
     if (this.adlar.has(t)) return this.adlar.get(t);
-    if (this.yok.has(t) || t.length < 5 || t.length > 20) return null;
+    if (kesin || this.yok.has(t) || t.length < 5 || t.length > 20) return null;
     const p = [...this.adlar.keys()].filter(a => a.length > 4).map(a => [benzer(t, a), a]).sort((x, y) => y[0] - x[0]);
-    return p[0] && p[0][0] >= .76 && p[0][0] - (p[1]?.[0] ?? 0) >= .08 ? this.adlar.get(p[0][1]) : null;
+    return p[0] && (t.length > 6 || t.length === p[0][1].length) && p[0][0] >= .76 && p[0][0] - (p[1]?.[0] ?? 0) >= .08 ? this.adlar.get(p[0][1]) : null;
   }
   // Kişi ve sokak adları sayılmaz: satırın tamamı bölge, "ilçe / il" veya TR-KOD olmalı
   oku(satirlar) {
     const puan = {};
     for (const s of satirlar) {
       const t = sade(s), m = t.match(/TR-?([A-Z]{3})-/);
-      const b = m ? this.kodlar[m[1]] : this.ad(t.split('/').pop());
-      if (b) puan[b] = (puan[b] || 0) + 1;
+      const a = t.split('/').pop(), k = m ? this.kodlar[m[1]] : this.ad(a, true), b = k || (m ? null : this.ad(a));
+      if (b) puan[b] = (puan[b] || 0) + (k ? 1 : .5); // benzetme yarım kanıttır
     }
     return puan;
   }
@@ -64,6 +64,15 @@ export const uzak = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const icinde = (q, p) => { let r = false; for (let i = 0, j = 3; i < 4; j = i++) if (q[i][1] > p[1] !== q[j][1] > p[1] && p[0] < (q[j][0] - q[i][0]) * (p[1] - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) r = !r; return r; };
 const medyan = l => l.sort((a, b) => a - b)[l.length >> 1];
 
+// Satırları, en uzun satırın yönünde saran dikdörtgen
+function yonlu(l) {
+  const a = l.reduce((m, s) => uzak(s.q[0], s.q[1]) > uzak(m.q[0], m.q[1]) ? s : m).q, L = uzak(a[0], a[1]) || 1, u = [(a[1][0] - a[0][0]) / L, (a[1][1] - a[0][1]) / L];
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const s of l) for (const p of s.q) { const x = p[0] * u[0] + p[1] * u[1], y = -p[0] * u[1] + p[1] * u[0]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => [x * u[0] - y * u[1], x * u[1] + y * u[0]]), t = q.map(p => p[0] + p[1]), i = t.indexOf(Math.min(...t));
+  return [0, 1, 2, 3].map(j => q[(i + j) % 4]);
+}
+
 // Birbirine yakın veya aynı açık renkli kâğıt üzerindeki yazı satırlarını tek etikette toplar. gri: {g, W, H}
 export function kumele(satir, gri) {
   const boy = s => Math.min(uzak(s.q[0], s.q[1]), uzak(s.q[1], s.q[2])), n = satir.map((s, i) => i), kok = i => n[i] === i ? i : n[i] = kok(n[i]);
@@ -85,7 +94,7 @@ export function kumele(satir, gri) {
     if (d < 1.2 * b || (gri && d < 7 * b && ayni(i, j))) n[kok(i)] = kok(j);
   }
   const g = new Map(); satir.forEach((s, i) => { const k = kok(i); g.has(k) || g.set(k, []); g.get(k).push(s); });
-  return [...g.values()].map(l => { const q = dikdortgen(l.flatMap(s => s.q.map(p => [...p]))).q; return { satir: l, q, c: orta(q) }; });
+  return [...g.values()].map(l => { const q = yonlu(l); return { satir: l, q, c: orta(q) }; });
 }
 
 // Görüntüdeki belirgin noktaları kareden kareye izler (blok eşleme, iki ölçek)
@@ -134,7 +143,8 @@ let say = 0;
 export class Kargo {
   constructor(q) { Object.assign(this, { no: ++say, q, nokta: [], puan: {}, okuma: 0, gormeyen: 0, kayip: 0, bolge: [] }); }
   oy(puan, tur) {
-    this.okuma++; for (const b in this.puan) this.puan[b] *= .85;
+    this.okuma++; if (!Object.keys(puan).length) return; // boş okuma eski kanıtı silmez
+    for (const b in this.puan) this.puan[b] *= .85;
     for (const b in puan) this.puan[b] = Math.min(8, (this.puan[b] || 0) + puan[b]);
     // Her tür (il, ilçe, özel) kendi içinde yarışır; en az iki kanıt gerekir, çelişkide yanmaz
     this.bolge = []; const s = Object.entries(this.puan).sort((a, b) => b[1] - a[1]);
@@ -163,7 +173,7 @@ export class Takipci {
   }
   yakala() { this.tYakala = this.t; this.bekleyen = this.iz.noktalar().map(p => ({ ...p, x0: p.x, y0: p.y })); }
   // Okuma bitince etiketler, o arada ne kadar kaydıysa oraya taşınır. kume: yakalama anındaki konumlar
-  sonuc(kume, es) {
+  sonuc(kume, es, atlanan = []) {
     const gorulen = new Set(), b = this.bekleyen || []; this.bekleyen = null;
     for (const e of kume) {
       const okundu = !!e.puan, puan = e.puan || {}; if (!Object.keys(puan).length && (!okundu || e.satir < 5) && !this.kargolar.some(k => icinde(k.q, e.c) || icinde(e.q, orta(k.q)))) continue;
@@ -175,12 +185,14 @@ export class Takipci {
         const c = orta(q); if (c[0] < 0 || c[1] < 0 || c[0] > this.W || c[1] > this.H) continue;
       }
       const c = orta(q); let k = [...this.kargolar].sort((a, b) => uzak(orta(a.q), c) - uzak(orta(b.q), c)).find(k => !gorulen.has(k) && (icinde(k.q, c) || icinde(q, orta(k.q))));
+      const alan = q => uzak(q[0], q[1]) * uzak(q[1], q[2]), parca = k && alan(q) < .5 * alan(k.q);
+      if (parca && !Object.keys(puan).length) { gorulen.add(k); k.gormeyen = 0; continue; } // etiketin küçük parçası: konumu bozma
       if (k && k.bolge.length && Object.keys(puan).length && !k.bolge.some(a => puan[a])) { k.uyusmaz = (k.uyusmaz || 0) + 1; if (k.kayip || k.uyusmaz > 1) { this.kargolar = this.kargolar.filter(a => a !== k); k = null; } } // başka kargo: eski yeşili ona geçirme
       else if (k) k.uyusmaz = 0;
       if (!k && !okundu) continue;
       if (!k) { k = new Kargo(q); this.kargolar.push(k); }
-      if (n.length || !k.nokta.length) { k.q = q; k.nokta = n; k.kayip = n.length ? 0 : .01; } k.gormeyen = 0; gorulen.add(k); if (okundu) k.oy(puan, es.tur);
+      if ((n.length && !(parca && k.nokta.length)) || !k.nokta.length) { k.q = q; k.nokta = n; k.kayip = n.length ? 0 : .01; } k.gormeyen = 0; k.son = this.tYakala; gorulen.add(k); if (okundu) k.oy(puan, es.tur);
     }
-    for (const k of this.kargolar) if (!gorulen.has(k) && !k.kayip) k.gormeyen++;
+    for (const k of this.kargolar) if (!gorulen.has(k) && !k.kayip && !atlanan.includes(k.no) && k.son < this.tYakala) k.gormeyen++;
   }
 }
