@@ -139,25 +139,26 @@ const ters = q => [q[2], q[3], q[0], q[1]];
 onmessage = async e => {
   if (e.data.basla) return basla(e.data.basla).catch(h => postMessage({ hata: String(h.message || h) }));
   if (e.data.bolgeler) { es = new Eslestirici(e.data.bolgeler, e.data.ozel); return; }
-  const { bmp, bilinen, turler } = e.data, t = performance.now(), out = []; let atlanan = [];
+  const { bmp, bilinen, turler, foto } = e.data, t = performance.now(), out = []; let atlanan = [], sorun = '';
   try {
     const { l, atlanan: a0 } = await kutular(bmp, bilinen), t1 = performance.now(); let n = 0; atlanan = a0;
     for (const k of l) { const b = bilinen.find(b => icinde(b.q, k.c) || icinde(k.q, b.c)); k.sira = b ? (b.emin ? 100 : 0) + b.okuma : 0; k.emin = b?.emin; k.boy = Math.max(...k.satir.map(s => s.boy)); }
     l.sort((a, b) => a.sira - b.sira || b.boy - a.boy); // önce hiç okunmamış etiketler
     for (const k of l) {
       let puan = null; // emin olunanlar yalnızca boş vakitte yeniden okunur; süre dolarsa kalanlar sonraki tura kalır
-      if (!n || (!k.emin && performance.now() - t1 < 600)) {
-        puan = {}; let m = 0;
+      if (!n || (!k.emin && (foto || performance.now() - t1 < 600))) {
+        puan = {}; k.okunan = []; let m = 0;
         for (const s of k.satir.filter(s => s.oran < 11).sort((a, b) => b.boy - a.boy).slice(0, 18)) {
           n++; m++; let [a, g] = await yazi(bmp, s.q, s.oran); if (g < .7 && (s.dik || g < .55) && s.oran > 2) { const [b, h] = await yazi(bmp, ters(s.q), s.oran); if (h > g) { a = b; g = h; } }
+          if (g > .5) k.okunan.push(a);
           if (g > .5) for (const [b, p] of Object.entries(es.oku([a]))) puan[b] = (puan[b] || 0) + p;
           const d = Object.entries(puan).map(([b, p]) => [es.tur.get(b), p]), var_ = (t, k) => d.some(([a, p]) => a === t && p >= k);
           // Seçilen türlerin hepsi görüldüyse dur; seçim yoksa herhangi bir bölge yeter
           if (turler.length ? turler.every(t => var_(t, 2) || (t === 'ilçe' && m > 7 && var_('il', 2) && !var_('ilçe', 1))) : d.some(([t, p]) => p >= 2 && (t === 'ilçe' || m > 5))) break;
         }
       }
-      out.push({ q: k.q, c: k.c, satir: k.satir.length, puan });
+      out.push({ q: k.q, c: k.c, satir: k.satir.length, puan, boy: k.boy, okunan: foto ? k.okunan : undefined });
     }
-  } catch (h) { console.error(h); }
-  bmp.close(); postMessage({ kume: out, atlanan, ms: performance.now() - t });
+  } catch (h) { console.error(h); sorun = String(h?.message || h); }
+  bmp.close(); postMessage({ foto, sorun, kume: out, atlanan, ms: performance.now() - t });
 };

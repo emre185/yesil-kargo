@@ -17,11 +17,14 @@ button:disabled{opacity:.5}#kamera,.sec{background:#17181a;color:#fff}.sec{color
 footer{padding:10px max(14px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-right));display:grid;gap:8px}
 #sat{display:flex;gap:8px;overflow-x:auto}#sat button{flex:none;min-height:44px}
 input[type=search]{font:16px system-ui;min-height:44px;width:100%;padding:0 12px;border:2px solid #17181a;border-radius:8px;background:#fff;color:#17181a}
+.dosya.koyu{background:#17181a;color:#fff}#arac .dosya{background:#ffd21f}
+#foto{position:absolute;inset:0;z-index:2;background:#17181a;color:#fff;display:flex;flex-direction:column;overflow:auto}#foto[hidden]{display:none}#foto canvas{position:static;height:auto;max-height:60%;flex:none}#sonuc{padding:12px 16px;display:grid;gap:8px;overflow-wrap:anywhere}#sonuc b{color:#19e36b}#foto button,#foto .dosya{background:#ffd21f}
 #durum{font-size:14px;font-variant-numeric:tabular-nums;min-height:20px}#hata{font-weight:600}
 </style></head><body>
 <main><video id="v" playsinline muted loop></video><canvas id="c" aria-label="Kamera görüntüsü, seçilen bölgenin kargoları yeşil çerçeveli"></canvas><div id="arac"></div>
+<div id="foto" hidden><canvas id="fc" aria-label="Çekilen fotoğraf, okunan etiketler çerçeveli"></canvas><div id="sonuc" role="status"></div></div>
 <div id="bas"><h1>Yeşil Kargo</h1><p>Aşağıdan bölgeni seç, kamerayı etikete tut. Seninkiler yeşil yanar, okunamayanlar turuncu olur.</p>
-<button id="kamera" disabled>Hazırlanıyor</button><label class="dosya">Kayıtlı videoyla dene<input id="dosya" type="file" accept="video/*"></label>
+<button id="kamera" disabled>Hazırlanıyor</button><label class="dosya">Fotoğraf çek ve oku<input class="fotoSec" type="file" accept="image/*" capture="environment"></label><label class="dosya">Kayıtlı videoyla dene<input id="dosya" type="file" accept="video/*"></label>
 <p id="hata" role="alert"></p><p>Görüntü telefonunda işlenir, internete gönderilmez.</p></div></main>
 <footer><div id="sat" aria-label="Seçili bölgeler"></div><input id="ara" type="search" placeholder="İl, ilçe veya mahalle yaz" aria-label="Bölge ara" autocomplete="off"><div id="durum" role="status"></div></footer>
 <script type="module" src="uygulama.js"></script></body></html>
